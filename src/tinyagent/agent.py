@@ -263,9 +263,17 @@ class TinyAgent:
         self.clients: dict[str, ToolExecutor] = {}
 
         provider_name, model_id = AnyLLM.split_model_provider(self.config.model_id)
-        if provider_name == "gateway":
-            provider_name, model_id = AnyLLM.split_model_provider(model_id)
-        self.uses_openai = provider_name == LLMProvider.OPENAI
+        if provider_name == LLMProvider.OTARI:
+            # Otari is a gateway: it stays the provider passed to
+            # AnyLLM.create, while the inner provider decides the
+            # OpenAI behaviour (strict tool schemas, final_answer).
+            try:
+                inner_provider, _ = AnyLLM.split_model_provider(model_id)
+            except ValueError:
+                inner_provider = None
+            self.uses_openai = inner_provider == LLMProvider.OPENAI
+        else:
+            self.uses_openai = provider_name == LLMProvider.OPENAI
 
         llm_kwargs: dict[str, Any] = dict(self.config.any_llm_args or {})
         if self.config.api_key:
