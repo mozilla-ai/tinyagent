@@ -231,18 +231,19 @@ def test_structured_output_without_tools() -> None:
 
 
 @pytest.mark.parametrize(
-    ("model_id", "expected_uses_openai"),
+    ("model_id", "expected_uses_openai", "api_base"),
     [
-        ("gateway:openai:gpt-4.1-mini", True),
-        ("gateway:anthropic:claude-3", False),
-        ("openai:gpt-4", True),
-        ("anthropic:claude-3", False),
+        ("otari:openai:gpt-4.1-mini", True, "https://example.com"),
+        ("otari:anthropic:claude-3", False, "https://example.com"),
+        ("otari:gpt-4.1-mini", False, "https://example.com"),
+        ("openai:gpt-4", True, None),
+        ("anthropic:claude-3", False, None),
     ],
 )
-def test_uses_openai_handles_gateway_provider(
-    model_id: str, expected_uses_openai: bool
+def test_uses_openai_handles_otari_provider(
+    model_id: str, expected_uses_openai: bool, api_base: str | None
 ) -> None:
-    config = AgentConfig(model_id=model_id)
+    config = AgentConfig(model_id=model_id, api_base=api_base)
     agent = TinyAgent.create(config)
 
     assert agent.uses_openai is expected_uses_openai
